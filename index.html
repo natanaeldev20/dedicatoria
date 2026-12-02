@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Alexa — Un detalle especial</title>
+    
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts elegantes: Caligrafía y Serif de lujo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <!-- Three.js vía CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --rose-deep: #9e1b32;
+            --rose-soft: #f4c2c2;
+            --paper: #fdf8f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #2a0a16 0%, #120409 65%, #070103 100%);
+            font-family: 'Cormorant Garamond', serif;
+            color: #fff;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: grab;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-serif-body {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Efecto de brillo dorado animado */
+        .gold-shimmer {
+            background: linear-gradient(90deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shine 4s linear infinite;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        /* Botón elegante con borde dorado y brillo */
+        .btn-royal {
+            background: linear-gradient(135deg, rgba(158, 27, 50, 0.9) 0%, rgba(105, 13, 30, 0.95) 100%);
+            border: 1px solid rgba(243, 229, 171, 0.6);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.25), inset 0 0 12px rgba(255, 220, 225, 0.2);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn-royal:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 30px rgba(212, 175, 55, 0.5), inset 0 0 16px rgba(255, 235, 238, 0.4);
+            border-color: #fcf6ba;
+        }
+
+        .btn-royal:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Papel de carta de lujo */
+        .parchment-card {
+            background: 
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.9), transparent 60%),
+                radial-gradient(circle at bottom right, rgba(244, 224, 198, 0.6), transparent 60%),
+                linear-gradient(180deg, #fffcf7 0%, #f9efe1 100%);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.75),
+                0 0 40px rgba(212, 175, 55, 0.25),
+                inset 0 0 0 1px rgba(212, 175, 55, 0.45),
+                inset 0 0 0 6px #fdf8f2,
+                inset 0 0 0 7px rgba(212, 175, 55, 0.3);
+            color: #2c181d;
+            transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Barra de desplazamiento sutil dentro de la carta */
+        .letter-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .letter-scroll::-webkit-scrollbar-track {
+            background: rgba(212, 175, 55, 0.08);
+            border-radius: 10px;
+        }
+        .letter-scroll::-webkit-scrollbar-thumb {
+            background: rgba(158, 27, 50, 0.35);
+            border-radius: 10px;
+        }
+
+        /* Animación flotante suave para textos de UI */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        /* Pulso de corazón */
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+        }
+        .animate-heartbeat {
+            animation: heartPulse 2.2s infinite;
+        }
+
+        /* Viñeta cinematográfica */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(circle at center, transparent 48%, rgba(5, 1, 3, 0.72) 100%);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor del universo 3D -->
+    <div id="canvas-container"></div>
+    
+    <!-- Viñeta cinematográfica para resaltar el centro -->
+    <div class="vignette"></div>
+
+    <!-- Control discreto de música romántica (Web Audio API) -->
+    <button id="audio-toggle" aria-label="Alternar música romántica"
+        class="fixed top-4 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/40 backdrop-blur-md border border-amber-200/30 text-amber-100/90 hover:bg-black/60 hover:border-amber-200/60 transition-all text-xs sm:text-sm shadow-lg">
+        <span id="audio-icon" class="text-amber-300">
+            <!-- Icono sonido apagado por defecto hasta interacción -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+        </span>
+        <span id="audio-label" class="font-serif-body tracking-wide">Melodía</span>
+    </button>
+
+    <!-- PANTALLA INICIAL: Minimalista y mágica sobre el sobre 3D -->
+    <div id="intro-overlay" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between items-center py-8 sm:py-12 px-4 transition-opacity duration-1000">
+        <!-- Encabezado poético -->
+        <div class="text-center mt-2 sm:mt-4 animate-float">
+            <p class="uppercase tracking-[0.35em] text-[11px] sm:text-xs text-amber-200/75 mb-2">Un detalle hecho con el corazón</p>
+            <h1 class="font-script text-5xl sm:text-7xl md:text-8xl gold-shimmer drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
+                Para Alexa...
+            </h1>
+        </div>
+
+        <!-- Invitación inferior para abrir el sobre -->
+        <div class="flex flex-col items-center gap-3 mb-2 sm:mb-4 pointer-events-auto">
+            <p class="text-rose-100/85 text-sm sm:text-base italic tracking-wide text-center drop-shadow">
+                Toca el sello de lacre o pulsa el botón para descubrir lo que guardo para ti
+            </p>
+            <button id="open-btn" class="btn-royal px-8 py-3.5 rounded-full text-amber-50 font-serif-title tracking-widest text-sm sm:text-base uppercase flex items-center gap-3 cursor-pointer">
+                <span>Abrir tu sorpresa</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-300 animate-heartbeat" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </button>
+            <span class="text-[11px] text-amber-200/50 tracking-wider">Desliza para admirar las rosas en 3D</span>
+        </div>
+    </div>
+
+    <!-- CARTA DE DECLARATORIA (Aparece tras abrir el sobre 3D) -->
+    <div id="letter-modal" class="fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-6 pointer-events-none opacity-0 scale-95">
+        <div class="parchment-card relative w-full max-w-xl max-h-[88vh] rounded-2xl p-6 sm:p-10 flex flex-col justify-between overflow-hidden">
+            
+            <!-- Ornamento floral superior SVG -->
+            <div class="flex justify-center items-center gap-3 mb-2 shrink-0">
+                <span class="h-[1px] w-12 sm:w-20 bg-gradient-to-r from-transparent to-amber-600/60"></span>
+                <svg class="w-6 h-6 text-rose-700" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="h-[1px] w-12 sm:w-20 bg-gradient-to-l from-transparent to-amber-600/60"></span>
+            </div>
+
+            <!-- Contenido desplazable de la carta -->
+            <div id="letter-content" class="letter-scroll overflow-y-auto pr-1 sm:pr-2 space-y-4 text-center">
+                <h2 class="font-script text-4xl sm:text-5xl text-rose-800 pt-1">
+                    Querida Alexa,
+                </h2>
+
+                <p class="text-base sm:text-lg md:text-xl leading-relaxed text-stone-800 font-normal">
+                    Hay personas que llegan a nuestra vida en silencio y, sin darnos cuenta, se convierten en la luz más bonita de nuestros días. Desde que te conocí, cada conversación, cada sonrisa tuya y cada instante compartido se han vuelto mis recuerdos favoritos.
+                </p>
+
+                <p class="text-base sm:text-lg md:text-xl leading-relaxed text-stone-800 font-normal">
+                    Admiro tu forma de ser, tu dulzura y esa magia tan tuya capaz de hacer que todo a tu alrededor se sienta más cálido y especial. Estas rosas son apenas un pequeño reflejo de todo lo hermoso que despiertas en mí.
+                </p>
+
+                <p class="text-base sm:text-lg md:text-xl leading-relaxed text-stone-800 italic font-semibold text-rose-900">
+                    Ya no quiero guardarme lo que siento, porque contigo todo tiene más sentido...
+                </p>
+
+                <!-- La Gran Pregunta -->
+                <div class="py-3 px-4 my-2 rounded-xl bg-rose-900/5 border border-amber-600/30">
+                    <p class="text-xs uppercase tracking-[0.25em] text-amber-800 mb-1">Desde lo más profundo de mi corazón</p>
+                    <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-rose-800">
+                        Alexa, ¿quieres ser mi novia?
+                    </h3>
+                </div>
+            </div>
+
+            <!-- Botones de respuesta -->
+            <div id="response-actions" class="pt-4 mt-2 border-t border-amber-700/20 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 shrink-0 relative">
+                <button id="yes-btn" class="btn-royal w-full sm:w-auto px-8 py-3 rounded-full text-amber-50 font-serif-title font-semibold tracking-wider text-base sm:text-lg shadow-xl cursor-pointer flex items-center justify-center gap-2">
+                    <span>¡Sí, quiero!</span>
+                    <span class="text-rose-300">♥</span>
+                </button>
+
+                <button id="maybe-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-full border border-rose-800/35 text-rose-900/80 hover:bg-rose-900/10 font-serif-body text-sm sm:text-base transition-all duration-300 cursor-pointer">
+                    Déjame pensarlo...
+                </button>
+            </div>
+
+            <!-- Mensaje de celebración tras decir SÍ (oculto inicialmente) -->
+            <div id="celebration-box" class="hidden pt-4 mt-2 border-t border-amber-700/20 text-center space-y-2 animate-fadeIn">
+                <p class="font-script text-3xl sm:text-4xl text-rose-700">
+                    ¡Me haces la persona más feliz del mundo, Alexa!
+                </p>
+                <p class="text-sm sm:text-base text-stone-700">
+                    Prometo cuidar tu sonrisa y escribir juntos la historia más bonita. ♥
+                </p>
+                <button id="admire-scene-btn" class="mt-2 inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-amber-800 hover:text-rose-800 underline underline-offset-4 cursor-pointer">
+                    <span>Ver lluvia de rosas y corazones en 3D</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón flotante para volver a leer la carta si ocultó el modal para ver el 3D -->
+    <button id="reopen-letter-btn" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30 btn-royal px-6 py-2.5 rounded-full text-amber-50 font-serif-title text-sm tracking-wider shadow-2xl cursor-pointer">
+        Volver a leer tu carta ♥
+    </button>
+
+    <script>
+        /**
+         * EXPERIENCIA 3D ROMÁNTICA PARA ALEXA
+         * Escena procedural de alta calidad con Three.js + Sintetizador Musical Web Audio API
+         */
+
+        // ==========================================
+        // 1. SINTETIZADOR MUSICAL ROMÁNTICO (Web Audio API)
+        // ==========================================
+        class RomanticMusicBox {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = false;
+                this.intervalId = null;
+                this.step = 0;
+                // Progresión arpegiada dulce en Fa Mayor / Re menor (estilo caja de música / piano suave)
+                this.notes = [
+                    349.23, 440.00, 523.25, 659.25, 523.25, 440.00, // Fmaj7
+                    293.66, 349.23, 440.00, 587.33, 440.00, 349.23, // Dm7
+                    233.08, 293.66, 349.23, 440.00, 349.23, 293.66, // Bbmaj7
+                    261.63, 329.63, 392.00, 523.25, 392.00, 329.63  // C6
+                ];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playNote(freq, duration = 1.6, volume = 0.055) {
+                if (!this.ctx || !this.isPlaying) return;
+                const now = this.ctx.currentTime;
+
+                const osc = this.ctx.createOscillator();
+                const oscHarmonic = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                // Armónico suave en octava superior para timbre cristalino
+                oscHarmonic.type = 'triangle';
+                oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+                const harmonicGain = this.ctx.createGain();
+                harmonicGain.gain.setValueAtTime(0.15, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                oscHarmonic.connect(harmonicGain);
+                harmonicGain.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                oscHarmonic.start(now);
+                osc.stop(now + duration + 0.05);
+                oscHarmonic.stop(now + duration + 0.05);
+            }
+
+            start() {
+                this.init();
+                if (this.isPlaying) return;
+                this.isPlaying = true;
+                this.updateUI();
+
+                const tick = () => {
+                    if (!this.isPlaying) return;
+                    const freq = this.notes[this.step % this.notes.length];
+                    this.playNote(freq, 1.8, 0.055);
+                    // Nota grave suave en cada inicio de compás
+                    if (this.step % 6 === 0) {
+                        this.playNote(freq * 0.5, 2.8, 0.04);
+                    }
+                    this.step++;
+                };
+
+                tick();
+                this.intervalId = setInterval(tick, 460);
+            }
+
+            stop() {
+                this.isPlaying = false;
+                if (this.intervalId) {
+                    clearInterval(this.intervalId);
+                    this.intervalId = null;
+                }
+                this.updateUI();
+            }
+
+            toggle() {
+                if (this.isPlaying) {
+                    this.stop();
+                } else {
+                    this.start();
+                }
+            }
+
+            updateUI() {
+                const iconEl = document.getElementById('audio-icon');
+                const labelEl = document.getElementById('audio-label');
+                if (this.isPlaying) {
+                    iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>`;
+                    labelEl.textContent = 'Sonando';
+                } else {
+                    iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>`;
+                    labelEl.textContent = 'Melodía';
+                }
+            }
+        }
+
+        const musicBox = new RomanticMusicBox();
+
+        // ==========================================
+        // 2. CONFIGURACIÓN DE ESCENA THREE.JS
+        // ==========================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x16040b, 0.042);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        // Ajustar distancia inicial según proporción de pantalla (móvil vs escritorio)
+        const getBaseCameraZ = () => (window.innerWidth < 640 ? 9.8 : 7.6);
+        camera.position.set(0, 0.4, getBaseCameraZ());
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+        container.appendChild(renderer.domElement);
+
+        // ==========================================
+        // 3. TEXTURAS PROCEDURALES (Papel fino, brillo bokeh, sello)
+        // ==========================================
+        function createPaperTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Base marfil cálido
+            const grad = ctx.createLinearGradient(0, 0, 512, 512);
+            grad.addColorStop(0, '#fffaf2');
+            grad.addColorStop(0.5, '#f7ebda');
+            grad.addColorStop(1, '#efe0c9');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Fibras sutiles de papel artesanal
+            for (let i = 0; i < 4500; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? 'rgba(212, 175, 55, 0.045)' : 'rgba(120, 80, 60, 0.03)';
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, Math.random() * 3 + 1, 1);
+            }
+
+            // Marco dorado fino
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(18, 18, 476, 476);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function createGlowSpriteTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+            grad.addColorStop(0, 'rgba(255, 250, 230, 1)');
+            grad.addColorStop(0.25, 'rgba(255, 215, 140, 0.85)');
+            grad.addColorStop(0.6, 'rgba(244, 143, 177, 0.25)');
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 128, 128);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        const paperTexture = createPaperTexture();
+        const glowTexture = createGlowSpriteTexture();
+
+        // ==========================================
+        // 4. ILUMINACIÓN ROMÁNTICA Y CÁLIDA
+        // ==========================================
+        const ambientLight = new THREE.AmbientLight(0xffd6e0, 0.65);
+        scene.add(ambientLight);
+
+        const mainSpot = new THREE.SpotLight(0xfff0d4, 2.1);
+        mainSpot.position.set(3.5, 6.5, 6.5);
+        mainSpot.angle = Math.PI / 4;
+        mainSpot.penumbra = 0.65;
+        mainSpot.castShadow = true;
+        mainSpot.shadow.mapSize.width = 1024;
+        mainSpot.shadow.mapSize.height = 1024;
+        scene.add(mainSpot);
+
+        const roseRimLight = new THREE.PointLight(0xff4d79, 1.8, 16);
+        roseRimLight.position.set(-4.5, 2.5, -2.5);
+        scene.add(roseRimLight);
+
+        const goldWarmLight = new THREE.PointLight(0xffbe55, 1.7, 15);
+        goldWarmLight.position.set(4.0, -2.0, 3.5);
+        scene.add(goldWarmLight);
+
+        // Luz interior mágica que brilla cuando el sobre se abre
+        const envelopeInnerLight = new THREE.PointLight(0xffd770, 0, 8);
+        envelopeInnerLight.position.set(0, 0.2, 0.6);
+        scene.add(envelopeInnerLight);
+
+        // ==========================================
+        // 5. CONSTRUCCIÓN DE MODELOS 3D DETALLADOS
+        // ==========================================
+
+        // --- A. Geometría de Corazón 3D Esculpido ---
+        function createHeartGeometry(scale = 1) {
+            const shape = new THREE.Shape();
+            const x = 0, y = 0;
+            shape.moveTo(x, y + 0.35 * scale);
+            shape.bezierCurveTo(x, y + 0.35 * scale, x - 0.05 * scale, y, x - 0.5 * scale, y);
+            shape.bezierCurveTo(x - 1.1 * scale, y, x - 1.1 * scale, y + 0.7 * scale, x - 1.1 * scale, y + 0.7 * scale);
+            shape.bezierCurveTo(x - 1.1 * scale, y + 1.1 * scale, x - 0.75 * scale, y + 1.54 * scale, x, y + 1.9 * scale);
+            shape.bezierCurveTo(x + 0.75 * scale, y + 1.54 * scale, x + 1.1 * scale, y + 1.1 * scale, x + 1.1 * scale, y + 0.7 * scale);
+            shape.bezierCurveTo(x + 1.1 * scale, y + 0.7 * scale, x + 1.1 * scale, y, x + 0.5 * scale, y);
+            shape.bezierCurveTo(x + 0.2 * scale, y, x, y + 0.35 * scale, x, y + 0.35 * scale);
+
+            const extrudeSettings = {
+                depth: 0.32 * scale,
+                bevelEnabled: true,
+                bevelSegments: 5,
+                steps: 1,
+                bevelSize: 0.14 * scale,
+                bevelThickness: 0.14 * scale
+            };
+            const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+            geom.center();
+            geom.rotateZ(Math.PI); // Orientar punta hacia abajo
+            return geom;
+        }
+
+        const heartGeomSmall = createHeartGeometry(0.18);
+        const heartGeomMedium = createHeartGeometry(0.28);
+
+        // --- B. Constructor de Rosas 3D Detalladas en Capas ---
+        function createDetailedRose(colorHex = 0xc91838, scale = 1, withLeaves = true) {
+            const roseGroup = new THREE.Group();
+
+            // Material aterciopelado con brillo especular suave
+            const petalMat = new THREE.MeshPhysicalMaterial({
+                color: colorHex,
+                roughness: 0.38,
+                metalness: 0.05,
+                clearcoat: 0.25,
+                clearcoatRoughness: 0.4,
+                side: THREE.DoubleSide
+            });
+
+            // Geometría curva de un pétalo individual
+            const petalShape = new THREE.Shape();
+            petalShape.moveTo(0, 0);
+            petalShape.bezierCurveTo(-0.35, 0.15, -0.45, 0.65, 0, 0.85);
+            petalShape.bezierCurveTo(0.45, 0.65, 0.35, 0.15, 0, 0);
+
+            const petalGeom = new THREE.ShapeGeometry(petalShape, 12);
+            // Curvar vértices del pétalo para darle volumen tridimensional orgánico
+            const pos = petalGeom.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const px = pos.getX(i);
+                const py = pos.getY(i);
+                const cup = Math.sin((px / 0.45) * Math.PI * 0.5);
+                const curl = Math.pow(py / 0.85, 2) * 0.22;
+                pos.setZ(i, -Math.abs(cup) * 0.18 + curl);
+            }
+            petalGeom.computeVertexNormals();
+
+            // Capas concéntricas de pétalos (del capullo central hacia afuera)
+            const layers = [
+                { count: 3, radius: 0.04, tilt: 0.25, scale: 0.55, y: 0.12 },
+                { count: 5, radius: 0.10, tilt: 0.48, scale: 0.72, y: 0.09 },
+                { count: 6, radius: 0.16, tilt: 0.72, scale: 0.88, y: 0.05 },
+                { count: 7, radius: 0.22, tilt: 0.96, scale: 1.02, y: 0.01 },
+                { count: 8, radius: 0.26, tilt: 1.18, scale: 1.12, y: -0.02 }
+            ];
+
+            layers.forEach((layer, lIdx) => {
+                for (let i = 0; i < layer.count; i++) {
+                    const angle = (i / layer.count) * Math.PI * 2 + lIdx * 0.65;
+                    const petal = new THREE.Mesh(petalGeom, petalMat);
+                    petal.scale.setScalar(layer.scale);
+                    petal.position.set(
+                        Math.cos(angle) * layer.radius,
+                        layer.y,
+                        Math.sin(angle) * layer.radius
+                    );
+                    petal.rotation.y = -angle + Math.PI / 2;
+                    petal.rotation.x = layer.tilt;
+                    petal.castShadow = true;
+                    petal.receiveShadow = true;
+                    roseGroup.add(petal);
+                }
+            });
+
+            // Cáliz y hojas verdes esmeralda
+            if (withLeaves) {
+                const leafMat = new THREE.MeshStandardMaterial({
+                    color: 0x1b4d2e,
+                    roughness: 0.45,
+                    metalness: 0.08,
+                    side: THREE.DoubleSide
+                });
+
+                const leafShape = new THREE.Shape();
+                leafShape.moveTo(0, 0);
+                leafShape.quadraticCurveTo(-0.22, 0.25, 0, 0.65);
+                leafShape.quadraticCurveTo(0.22, 0.25, 0, 0);
+                const leafGeom = new THREE.ShapeGeometry(leafShape, 8);
+
+                for (let i = 0; i < 4; i++) {
+                    const angle = (i / 4) * Math.PI * 2 + 0.3;
+                    const leaf = new THREE.Mesh(leafGeom, leafMat);
+                    leaf.position.set(Math.cos(angle) * 0.15, -0.04, Math.sin(angle) * 0.15);
+                    leaf.rotation.y = -angle + Math.PI / 2;
+                    leaf.rotation.x = 1.38;
+                    leaf.scale.setScalar(0.95);
+                    roseGroup.add(leaf);
+                }
+            }
+
+            roseGroup.scale.setScalar(scale);
+            return roseGroup;
+        }
+
+        // --- C. Flores Silvestres Delicadas (5 pétalos perlados con centro dorado) ---
+        function createBlossomFlower(petalColor = 0xffd1dc, scale = 1) {
+            const flower = new THREE.Group();
+            const pMat = new THREE.MeshStandardMaterial({
+                color: petalColor,
+                roughness: 0.35,
+                metalness: 0.05,
+                side: THREE.DoubleSide
+            });
+
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.bezierCurveTo(-0.14, 0.12, -0.16, 0.38, 0, 0.45);
+            shape.bezierCurveTo(0.16, 0.38, 0.14, 0.12, 0, 0);
+            const geom = new THREE.ShapeGeometry(shape, 8);
+
+            for (let i = 0; i < 5; i++) {
+                const angle = (i / 5) * Math.PI * 2;
+                const p = new THREE.Mesh(geom, pMat);
+                p.rotation.z = angle;
+                p.rotation.x = -0.35;
+                flower.add(p);
+            }
+
+            const centerMat = new THREE.MeshStandardMaterial({
+                color: 0xf5c542,
+                emissive: 0x664400,
+                roughness: 0.3,
+                metalness: 0.6
+            });
+            const center = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), centerMat);
+            center.position.z = 0.04;
+            flower.add(center);
+
+            flower.scale.setScalar(scale);
+            return flower;
+        }
+
+        // ==========================================
+        // 6. EL SOBRE 3D PRINCIPAL CON SELLO DE LACRE
+        // ==========================================
+        const envelopeGroup = new THREE.Group();
+        scene.add(envelopeGroup);
+
+        const envWidth = 3.4;
+        const envHeight = 2.2;
+        const envDepth = 0.12;
+
+        const paperMat = new THREE.MeshStandardMaterial({
+            map: paperTexture,
+            roughness: 0.55,
+            metalness: 0.04,
+            side: THREE.DoubleSide
+        });
+
+        const goldTrimMat = new THREE.MeshStandardMaterial({
+            color: 0xd4af37,
+            roughness: 0.25,
+            metalness: 0.85
+        });
+
+        // 1. Parte trasera del sobre
+        const backGeom = new THREE.BoxGeometry(envWidth, envHeight, 0.04);
+        const backMesh = new THREE.Mesh(backGeom, paperMat);
+        backMesh.castShadow = true;
+        backMesh.receiveShadow = true;
+        envelopeGroup.add(backMesh);
+
+        // Marco dorado exterior del sobre
+        const borderFrame = new THREE.Mesh(
+            new THREE.BoxGeometry(envWidth + 0.05, envHeight + 0.05, 0.025),
+            goldTrimMat
+        );
+        borderFrame.position.z = -0.005;
+        envelopeGroup.add(borderFrame);
+
+        // 2. Carta interna que se desliza hacia arriba al abrir
+        const innerCardGroup = new THREE.Group();
+        const innerCardMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(envWidth - 0.24, envHeight - 0.22, 0.02),
+            new THREE.MeshStandardMaterial({
+                color: 0xfffdf8,
+                roughness: 0.4,
+                metalness: 0.05
+            })
+        );
+        innerCardGroup.add(innerCardMesh);
+
+        // Corazón dorado grabado en la carta interna
+        const innerHeart = new THREE.Mesh(heartGeomMedium, goldTrimMat);
+        innerHeart.position.set(0, 0.2, 0.03);
+        innerHeart.scale.setScalar(0.85);
+        innerCardGroup.add(innerHeart);
+
+        innerCardGroup.position.set(0, 0, 0.03);
+        envelopeGroup.add(innerCardGroup);
+
+        // 3. Bolsillo frontal (solapas inferior, izquierda y derecha)
+        const pocketShape = new THREE.Shape();
+        pocketShape.moveTo(-envWidth / 2, -envHeight / 2);
+        pocketShape.lineTo(envWidth / 2, -envHeight / 2);
+        pocketShape.lineTo(envWidth / 2, envHeight / 2);
+        pocketShape.lineTo(0, -0.12);
+        pocketShape.lineTo(-envWidth / 2, envHeight / 2);
+        pocketShape.closePath();
+
+        const pocketGeom = new THREE.ExtrudeGeometry(pocketShape, {
+            depth: 0.025,
+            bevelEnabled: true,
+            bevelSegments: 2,
+            bevelSize: 0.01,
+            bevelThickness: 0.01
+        });
+        const pocketMesh = new THREE.Mesh(pocketGeom, paperMat);
+        pocketMesh.position.z = 0.055;
+        pocketMesh.castShadow = true;
+        pocketMesh.receiveShadow = true;
+        envelopeGroup.add(pocketMesh);
+
+        // Filete dorado en la V del bolsillo frontal
+        const vLinePoints = [
+            new THREE.Vector3(-envWidth / 2, envHeight / 2, 0.09),
+            new THREE.Vector3(0, -0.12, 0.09),
+            new THREE.Vector3(envWidth / 2, envHeight / 2, 0.09)
+        ];
+        const vLineGeom = new THREE.BufferGeometry().setFromPoints(vLinePoints);
+        const vLine = new THREE.Line(vLineGeom, new THREE.LineBasicMaterial({ color: 0xd4af37 }));
+        envelopeGroup.add(vLine);
+
+        // 4. Solapa superior articulada (pivota desde el borde superior y = envHeight/2)
+        const flapPivot = new THREE.Group();
+        flapPivot.position.set(0, envHeight / 2, 0.085);
+        envelopeGroup.add(flapPivot);
+
+        const flapShape = new THREE.Shape();
+        flapShape.moveTo(-envWidth / 2, 0);
+        flapShape.lineTo(envWidth / 2, 0);
+        flapShape.lineTo(0, -envHeight * 0.58);
+        flapShape.closePath();
+
+        const flapGeom = new THREE.ExtrudeGeometry(flapShape, {
+            depth: 0.02,
+            bevelEnabled: true,
+            bevelSegments: 2,
+            bevelSize: 0.01,
+            bevelThickness: 0.01
+        });
+        const flapMesh = new THREE.Mesh(flapGeom, paperMat);
+        flapMesh.castShadow = true;
+        flapPivot.add(flapMesh);
+
+        // 5. Sello de Lacre Rojo Carmesí y Oro con Corazón en Relieve (Interactivo)
+        const sealGroup = new THREE.Group();
+        sealGroup.position.set(0, -0.14, 0.13);
+        envelopeGroup.add(sealGroup);
+
+        const waxMat = new THREE.MeshPhysicalMaterial({
+            color: 0x990f28,
+            roughness: 0.28,
+            metalness: 0.12,
+            clearcoat: 0.65,
+            clearcoatRoughness: 0.2
+        });
+
+        // Base irregular orgánica del lacre
+        const sealDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.39, 0.06, 32), waxMat);
+        sealDisc.rotation.x = Math.PI / 2;
+        sealGroup.add(sealDisc);
+
+        // Aro interior dorado del sello
+        const sealRing = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.022, 12, 32), goldTrimMat);
+        sealRing.position.z = 0.032;
+        sealGroup.add(sealRing);
+
+        // Corazón en relieve en el centro del lacre
+        const sealHeart = new THREE.Mesh(heartGeomSmall, goldTrimMat);
+        sealHeart.position.set(0, 0, 0.045);
+        sealHeart.scale.setScalar(0.75);
+        sealGroup.add(sealHeart);
+
+        // ==========================================
+        // 7. RAMILLETE DE ROSAS, FLORES Y CORAZONES ALREDEDOR
+        // ==========================================
+        const floraGroup = new THREE.Group();
+        scene.add(floraGroup);
+
+        const orbitingElements = [];
+        const roseColors = [0xc91838, 0xa80d29, 0xe0284c, 0xb51230, 0xf25c78];
+        const blossomColors = [0xffccd5, 0xfff0f3, 0xffb3c1, 0xffe5ec];
+
+        // Rosas principales enmarcando el sobre (arriba-izquierda, abajo-derecha y laterales)
+        const bouquetPositions = [
+            { x: -1.85, y: 1.05, z: 0.35, rotX: 0.4, rotY: 0.3, scale: 0.72, color: 0xc91838 },
+            { x: -2.15, y: 0.45, z: 0.15, rotX: 0.5, rotY: 0.5, scale: 0.58, color: 0xe63956 },
+            { x: -1.55, y: 1.42, z: 0.10, rotX: 0.3, rotY: 0.1, scale: 0.54, color: 0xa80d29 },
+            { x: 1.88, y: -1.02, z: 0.40, rotX: -0.35, rotY: -0.3, scale: 0.75, color: 0xc91838 },
+            { x: 2.20, y: -0.45, z: 0.18, rotX: -0.45, rotY: -0.5, scale: 0.56, color: 0xf25c78 },
+            { x: 1.50, y: -1.38, z: 0.12, rotX: -0.25, rotY: -0.2, scale: 0.52, color: 0x9e0b25 },
+            { x: 1.95, y: 1.15, z: -0.25, rotX: 0.35, rotY: -0.4, scale: 0.48, color: 0xd91e41 },
+            { x: -1.92, y: -1.12, z: -0.20, rotX: -0.35, rotY: 0.4, scale: 0.50, color: 0xd91e41 }
+        ];
+
+        bouquetPositions.forEach((cfg, idx) => {
+            const rose = createDetailedRose(cfg.color, cfg.scale, true);
+            rose.position.set(cfg.x, cfg.y, cfg.z);
+            rose.rotation.set(cfg.rotX, cfg.rotY, idx * 0.5);
+            floraGroup.add(rose);
+
+            orbitingElements.push({
+                mesh: rose,
+                basePos: new THREE.Vector3(cfg.x, cfg.y, cfg.z),
+                bloomOffset: new THREE.Vector3(Math.sign(cfg.x) * 0.55, Math.sign(cfg.y) * 0.35, 0.35),
+                phase: idx * 0.9,
+                speed: 0.8 + (idx % 3) * 0.25,
+                rotSpeed: 0.15
+            });
+        });
+
+        // Flores delicadas acompañando las rosas
+        for (let i = 0; i < 14; i++) {
+            const angle = (i / 14) * Math.PI * 2;
+            const radius = 2.45 + (i % 3) * 0.45;
+            const bx = Math.cos(angle) * radius;
+            const by = Math.sin(angle) * (radius * 0.72);
+            const bz = (Math.sin(i * 2.1) * 0.6) - 0.1;
+
+            const flower = createBlossomFlower(blossomColors[i % blossomColors.length], 0.48 + (i % 3) * 0.12);
+            flower.position.set(bx, by, bz);
+            flower.lookAt(0, 0, 4);
+            floraGroup.add(flower);
+
+            orbitingElements.push({
+                mesh: flower,
+                basePos: new THREE.Vector3(bx, by, bz),
+                bloomOffset: new THREE.Vector3(Math.cos(angle) * 0.6, Math.sin(angle) * 0.5, 0.4),
+                phase: i * 0.7,
+                speed: 1.1,
+                rotSpeed: 0.35
+            });
+        }
+
+        // Corazones 3D flotantes con brillo especular rubí y oro
+        const floatingHearts = [];
+        const heartRubyMat = new THREE.MeshPhysicalMaterial({
+            color: 0xe6193c,
+            emissive: 0x33040c,
+            roughness: 0.18,
+            metalness: 0.15,
+            clearcoat: 0.9,
+            clearcoatRoughness: 0.1
+        });
+
+        for (let i = 0; i < 18; i++) {
+            const isGold = i % 3 === 0;
+            const hMesh = new THREE.Mesh(
+                i % 2 === 0 ? heartGeomSmall : heartGeomMedium,
+                isGold ? goldTrimMat : heartRubyMat
+            );
+            const angle = (i / 18) * Math.PI * 2;
+            const r = 2.2 + Math.random() * 1.6;
+            const hx = Math.cos(angle) * r;
+            const hy = (Math.random() - 0.5) * 3.4;
+            const hz = (Math.random() - 0.5) * 2.2;
+
+            hMesh.position.set(hx, hy, hz);
+            hMesh.scale.setScalar(0.55 + Math.random() * 0.45);
+            scene.add(hMesh);
+
+            floatingHearts.push({
+                mesh: hMesh,
+                basePos: new THREE.Vector3(hx, hy, hz),
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.9 + Math.random() * 0.8,
+                rotYSpeed: (Math.random() - 0.5) * 1.4
+            });
+        }
+
+        // ==========================================
+        // 8. PARTÍCULAS MÁGICAS (POLVO DE HADAS / BOKEH)
+        // ==========================================
+        const particleCount = 160;
+        const particleGeom = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount * 3);
+        const particlePhases = new Float32Array(particleCount);
+
+        for (let i = 0; i < particleCount; i++) {
+            particlePositions[i * 3] = (Math.random() - 0.5) * 13;
+            particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 9;
+            particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
+            particlePhases[i] = Math.random() * Math.PI * 2;
+        }
+        particleGeom.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.22,
+            map: glowTexture,
+            transparent: true,
+            opacity: 0.85,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+        });
+
+        const fairyDust = new THREE.Points(particleGeom, particleMat);
+        scene.add(fairyDust);
+
+        // Sistema de explosión festiva (pétalos y corazones al abrir o al decir "¡Sí!")
+        const burstParticles = [];
+        const petalSingleShape = new THREE.Shape();
+        petalSingleShape.moveTo(0, 0);
+        petalSingleShape.bezierCurveTo(-0.12, 0.08, -0.15, 0.28, 0, 0.35);
+        petalSingleShape.bezierCurveTo(0.15, 0.28, 0.12, 0.08, 0, 0);
+        const burstPetalGeom = new THREE.ShapeGeometry(petalSingleShape, 6);
+
+        function spawnCelebrationBurst(count = 55, origin = new THREE.Vector3(0, 0, 0.5)) {
+            for (let i = 0; i < count; i++) {
+                const isHeart = i % 2 === 0;
+                const mesh = new THREE.Mesh(
+                    isHeart ? heartGeomSmall : burstPetalGeom,
+                    i % 3 === 0 ? goldTrimMat : heartRubyMat
+                );
+                mesh.position.copy(origin);
+                mesh.scale.setScalar(0.55 + Math.random() * 0.65);
+                scene.add(mesh);
+
+                const theta = Math.random() * Math.PI * 2;
+                const speed = 1.8 + Math.random() * 3.6;
+                burstParticles.push({
+                    mesh,
+                    vel: new THREE.Vector3(
+                        Math.cos(theta) * speed,
+                        1.5 + Math.random() * 3.5,
+                        (Math.random() - 0.3) * 2.5
+                    ),
+                    rotVel: new THREE.Vector3(
+                        (Math.random() - 0.5) * 5,
+                        (Math.random() - 0.5) * 5,
+                        (Math.random() - 0.5) * 5
+                    ),
+                    life: 1.0,
+                    decay: 0.18 + Math.random() * 0.15
+                });
+            }
+        }
+
+        // ==========================================
+        // 9. INTERACTIVIDAD Y CONTROLES DE CÁMARA SUAVES
+        // ==========================================
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+        let targetRotation = { x: 0, y: 0 };
+        let currentRotation = { x: 0, y: 0 };
+        let pointerDownPos = { x: 0, y: 0 };
+
+        // Estado de la historia
+        let state = 'CLOSED'; // 'CLOSED' -> 'OPENING' -> 'OPENED' -> 'CELEBRATING'
+        let openProgress = 0;
+        let celebrateMode = false;
+        let rainTimer = 0;
+
+        // Raycaster para detectar clic/toque directo sobre el sobre o sello 3D
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2();
+
+        function handlePointerDown(clientX, clientY) {
+            isDragging = true;
+            prevPointer = { x: clientX, y: clientY };
+            pointerDownPos = { x: clientX, y: clientY };
+        }
+
+        function handlePointerMove(clientX, clientY) {
+            if (isDragging) {
+                const dx = clientX - prevPointer.x;
+                const dy = clientY - prevPointer.y;
+                targetRotation.y += dx * 0.0065;
+                targetRotation.x += dy * 0.0055;
+                targetRotation.x = Math.max(-0.55, Math.min(0.55, targetRotation.x));
+                targetRotation.y = Math.max(-0.85, Math.min(0.85, targetRotation.y));
+                prevPointer = { x: clientX, y: clientY };
+            } else {
+                // Paralaje sutil con movimiento del ratón
+                const nx = (clientX / window.innerWidth) * 2 - 1;
+                const ny = (clientY / window.innerHeight) * 2 - 1;
+                targetRotation.y = nx * 0.22;
+                targetRotation.x = ny * 0.15;
+            }
+        }
+
+        function handlePointerUp(clientX, clientY) {
+            isDragging = false;
+            const dist = Math.hypot(clientX - pointerDownPos.x, clientY - pointerDownPos.y);
+            // Si fue un toque/clic rápido (sin arrastrar) y el sobre está cerrado
+            if (dist < 10 && state === 'CLOSED') {
+                pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+                pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(pointerNDC, camera);
+                const hits = raycaster.intersectObjects(envelopeGroup.children, true);
+                if (hits.length > 0) {
+                    triggerOpenSequence();
+                }
+            }
+        }
+
+        renderer.domElement.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', (e) => handlePointerUp(e.clientX, e.clientY));
+
+        renderer.domElement.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length > 0) {
+                handlePointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            }
+        });
+
+        // ==========================================
+        // 10. LÓGICA DE APERTURA Y RESPUESTAS DE ALEXA
+        // ==========================================
+        const introOverlay = document.getElementById('intro-overlay');
+        const letterModal = document.getElementById('letter-modal');
+        const openBtn = document.getElementById('open-btn');
+        const audioToggle = document.getElementById('audio-toggle');
+        const yesBtn = document.getElementById('yes-btn');
+        const maybeBtn = document.getElementById('maybe-btn');
+        const responseActions = document.getElementById('response-actions');
+        const celebrationBox = document.getElementById('celebration-box');
+        const admireSceneBtn = document.getElementById('admire-scene-btn');
+        const reopenLetterBtn = document.getElementById('reopen-letter-btn');
+
+        audioToggle.addEventListener('click', () => {
+            musicBox.toggle();
+        });
+
+        function triggerOpenSequence() {
+            if (state !== 'CLOSED') return;
+            state = 'OPENING';
+
+            // Iniciar melodía romántica suavemente al abrir
+            musicBox.start();
+
+            // Desvanecer pantalla inicial
+            introOverlay.style.opacity = '0';
+            setTimeout(() => {
+                introOverlay.classList.add('hidden');
+            }, 950);
+
+            // Explosión dorada al romperse el sello de lacre
+            spawnCelebrationBurst(36, new THREE.Vector3(0, 0, 0.4));
+
+            // Mostrar la carta de declaratoria tras completarse la apertura 3D
+            setTimeout(() => {
+                state = 'OPENED';
+                letterModal.classList.remove('pointer-events-none', 'opacity-0', 'scale-95');
+                letterModal.classList.add('pointer-events-auto', 'opacity-100', 'scale-100');
+            }, 1350);
+        }
+
+        openBtn.addEventListener('click', triggerOpenSequence);
+
+        // Botón juguetón "Déjame pensarlo..." con frases dulces
+        const sweetPersuasions = [
+            "¿Segura? Mira todas estas rosas...",
+            "¡Piénsalo un poquito más, Alexa! ♥",
+            "Prometo darte muchos abrazos y sonrisas",
+            "¿Y si mejor presionas el botón rojo? ✨",
+            "Mi corazón ya dice que sí por los dos ♥"
+        ];
+        let maybeCount = 0;
+
+        maybeBtn.addEventListener('click', () => {
+            const msg = sweetPersuasions[maybeCount % sweetPersuasions.length];
+            maybeBtn.textContent = msg;
+            maybeCount++;
+
+            // Hacer crecer ligeramente el botón de "¡Sí, quiero!" con cada intento
+            const scaleBoost = Math.min(1.22, 1 + maybeCount * 0.045);
+            yesBtn.style.transform = `scale(${scaleBoost})`;
+
+            // Desplazamiento sutil juguetón dentro de su contenedor sin salir de pantalla
+            const offsetX = (Math.random() - 0.5) * 24;
+            const offsetY = (Math.random() - 0.5) * 10;
+            maybeBtn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+        });
+
+        // Botón principal "¡Sí, quiero!"
+        yesBtn.addEventListener('click', () => {
+            state = 'CELEBRATING';
+            celebrateMode = true;
+
+            responseActions.classList.add('hidden');
+            celebrationBox.classList.remove('hidden');
+
+            // Gran explosión festiva en 3D
+            spawnCelebrationBurst(75, new THREE.Vector3(0, 0.2, 0.8));
+            setTimeout(() => spawnCelebrationBurst(50, new THREE.Vector3(-1.5, 0.5, 0.5)), 400);
+            setTimeout(() => spawnCelebrationBurst(50, new THREE.Vector3(1.5, 0.5, 0.5)), 700);
+        });
+
+        // Permitir ocultar temporalmente la carta para admirar la lluvia de rosas y corazones 3D
+        admireSceneBtn.addEventListener('click', () => {
+            letterModal.classList.remove('pointer-events-auto', 'opacity-100', 'scale-100');
+            letterModal.classList.add('pointer-events-none', 'opacity-0', 'scale-95');
+            reopenLetterBtn.classList.remove('hidden');
+        });
+
+        reopenLetterBtn.addEventListener('click', () => {
+            reopenLetterBtn.classList.add('hidden');
+            letterModal.classList.remove('pointer-events-none', 'opacity-0', 'scale-95');
+            letterModal.classList.add('pointer-events-auto', 'opacity-100', 'scale-100');
+        });
+
+        // ==========================================
+        // 11. BUCLE DE ANIMACIÓN 3D (60 FPS FLUIDO)
+        // ==========================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.getElapsedTime();
+
+            // Suavizado de cámara / rotación interactiva
+            currentRotation.x += (targetRotation.x - currentRotation.x) * 0.06;
+            currentRotation.y += (targetRotation.y - currentRotation.y) * 0.06;
+
+            // Flotación orgánica del sobre principal
+            envelopeGroup.position.y = Math.sin(elapsed * 1.4) * 0.09;
+            envelopeGroup.rotation.x = currentRotation.x + Math.cos(elapsed * 1.1) * 0.03;
+            envelopeGroup.rotation.y = currentRotation.y + Math.sin(elapsed * 0.9) * 0.05;
+
+            // Pulso sutil en el sello de lacre mientras está cerrado
+            if (state === 'CLOSED') {
+                const sealPulse = 1 + Math.sin(elapsed * 3.2) * 0.05;
+                sealGroup.scale.setScalar(sealPulse);
+            }
+
+            // Secuencia de apertura del sobre 3D
+            if (state === 'OPENING' || state === 'OPENED' || state === 'CELEBRATING') {
+                openProgress = Math.min(1, openProgress + dt * 0.85);
+                const ease = 1 - Math.pow(1 - openProgress, 3); // Ease-out cúbico
+
+                // 1. Sello de lacre se eleva y desvanece
+                sealGroup.position.z = 0.13 + ease * 0.6;
+                sealGroup.scale.setScalar(Math.max(0.001, 1 - ease * 1.2));
+                sealGroup.visible = ease < 0.85;
+
+                // 2. La solapa superior gira hacia atrás (abriendo el sobre)
+                flapPivot.rotation.x = -ease * (Math.PI * 0.92);
+
+                // 3. La carta interior emerge hacia arriba y adelante
+                innerCardGroup.position.y = ease * 1.15;
+                innerCardGroup.position.z = 0.03 + ease * 0.25;
+
+                // 4. Luz cálida interior se enciende
+                envelopeInnerLight.intensity = Math.sin(ease * Math.PI) * 2.5 + 0.8;
+            }
+
+            // Animación de rosas y flores alrededor (florecen hacia afuera al abrirse)
+            const bloomFactor = openProgress;
+            orbitingElements.forEach((item) => {
+                const floatY = Math.sin(elapsed * item.speed + item.phase) * 0.08;
+                const floatX = Math.cos(elapsed * item.speed * 0.8 + item.phase) * 0.05;
+
+                item.mesh.position.x = item.basePos.x + item.bloomOffset.x * bloomFactor + floatX;
+                item.mesh.position.y = item.basePos.y + item.bloomOffset.y * bloomFactor + floatY;
+                item.mesh.position.z = item.basePos.z + item.bloomOffset.z * bloomFactor;
+
+                item.mesh.rotation.z += dt * item.rotSpeed * 0.25;
+            });
+
+            // Animación de corazones 3D flotantes
+            floatingHearts.forEach((h) => {
+                h.mesh.position.y = h.basePos.y + Math.sin(elapsed * h.speed + h.phase) * 0.22;
+                h.mesh.rotation.y += dt * h.rotYSpeed;
+                h.mesh.rotation.z = Math.sin(elapsed * 1.5 + h.phase) * 0.15;
+            });
+
+            // Polvo de hadas / luciérnagas flotando
+            const pAttr = fairyDust.geometry.attributes.position;
+            for (let i = 0; i < particleCount; i++) {
+                let py = pAttr.getY(i) + dt * 0.22;
+                if (py > 4.5) py = -4.5;
+                pAttr.setY(i, py);
+                pAttr.setX(i, pAttr.getX(i) + Math.sin(elapsed + particlePhases[i]) * 0.003);
+            }
+            pAttr.needsUpdate = true;
+
+            // Lluvia continua suave cuando Alexa dice "¡Sí!"
+            if (celebrateMode) {
+                rainTimer += dt;
+                if (rainTimer > 0.35) {
+                    rainTimer = 0;
+                    spawnCelebrationBurst(4, new THREE.Vector3((Math.random() - 0.5) * 4.5, 2.2, (Math.random() - 0.5) * 2));
+                }
+            }
+
+            // Actualizar partículas de explosión festiva
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                const p = burstParticles[i];
+                p.life -= dt * p.decay;
+                if (p.life <= 0) {
+                    scene.remove(p.mesh);
+                    burstParticles.splice(i, 1);
+                    continue;
+                }
+                p.vel.y -= dt * 2.4; // Gravedad suave
+                p.mesh.position.addScaledVector(p.vel, dt);
+                p.mesh.rotation.x += p.rotVel.x * dt;
+                p.mesh.rotation.y += p.rotVel.y * dt;
+                p.mesh.rotation.z += p.rotVel.z * dt;
+                p.mesh.scale.setScalar(Math.max(0.01, p.life * 0.85));
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Adaptación responsiva al redimensionar pantalla
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.position.z = getBaseCameraZ();
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Iniciar renderizado al cargar la ventana
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>
